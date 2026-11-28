@@ -1,0 +1,16 @@
+<!doctype html>
+<title>Campus Rides</title>
+<nav>
+  <a href="{{ url_for('index') }}">Browse</a>
+  {% if g.user %}
+    <span>Hi, {{ g.user['name'] }}</span>
+    <a href="{{ url_for('auth.logout') }}">Log out</a>
+  {% else %}
+    <a href="{{ url_for('auth.login') }}">Log in</a>
+    <a href="{{ url_for('auth.signup') }}">Sign up</a>
+  {% endif %}
+</nav>
+{% for message in get_flashed_messages() %}
+  <div class="flash">{{ message }}</div>
+{% endfor %}
+{% block content %}{% endblock %}

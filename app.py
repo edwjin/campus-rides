@@ -1,6 +1,7 @@
-from flask import Flask
+from flask import Flask, render_template
 import os
 import db
+import auth
 
 def create_app():
     app = Flask(__name__)
@@ -13,6 +14,10 @@ def create_app():
     def health():
         return {"status": "ok"}
     db.init_app(app)
+    app.register_blueprint(auth.bp)
+    @app.get("/")
+    def index():
+        return render_template('index.html')
     return app
 
 app = create_app()
