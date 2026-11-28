@@ -38,3 +38,24 @@ def new():
             return redirect(url_for('index'))
         flash(error)
     return render_template('trips/new.html')
+
+@bp.get('/')
+def index():
+    destination = request.args.get('destination', '').strip()
+    date = request.args.get('date', '')
+    query = ('SELECT trips.*, users.name AS driver_name'
+             ' FROM trips JOIN users ON trips.driver_id = users.id'
+             ' WHERE status = ?')
+    params = ['active']
+    # each filter adds one ? to the query and one value to params, in the same order
+    # values go in as data, never into the sql text, so no sql injection
+    if destination:
+        query += ' AND destination LIKE ?' # LIKE means substring match, case-insensitive
+        params.append(f'%{destination}%') # this f string is safe because it builds a value and not sql text
+    if date:
+        query += ' AND date(depart_at) = ?'  # compare just the calendar day
+        params.append(date)
+    query += ' ORDER BY depart_at'
+    trips = get_db().execute(query, params).fetchall()
+    return render_template('index.html', trips=trips,
+                           destination=destination, date=date)

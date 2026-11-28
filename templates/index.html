@@ -1,5 +1,20 @@
 {% extends 'base.html' %}
 {% block content %}
   <h1>Browse trips</h1>
-  <p>Trip listings coming in step 5.</p>
+  <form method="get">
+    <input name="destination" placeholder="Destination" value="{{ destination }}">
+    <input type="date" name="date" value="{{ date }}">
+    <button type="submit">Filter</button>
+  </form>
+  {% for trip in trips %}
+    <div class="trip">
+      <strong>{{ trip['origin'] }} to {{ trip['destination'] }}</strong><br>
+      {{ trip['depart_at'] }} |
+      {{ trip['seats_available'] }}/{{ trip['seats_total'] }} seats |
+      ${{ trip['price'] }} | driver: {{ trip['driver_name'] }}
+    </div>
+    <hr>
+  {% else %}
+    <p>No trips found.</p>
+  {% endfor %}
 {% endblock %}

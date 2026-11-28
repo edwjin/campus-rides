@@ -30,7 +30,7 @@ def signup():
             else:
                 session.clear()
                 session['user_id'] = cur.lastrowid
-                return redirect(url_for('index'))
+                return redirect(url_for('trips.index'))
         flash(error)
     return render_template('auth/signup.html')
 
@@ -47,14 +47,14 @@ def login():
         if error is None:
             session.clear()
             session['user_id'] = user['id']
-            return redirect(url_for('index'))
+            return redirect(url_for('trips.index'))
         flash(error)
     return render_template('auth/login.html')
 
 @bp.get('/logout')
 def logout():
     session.clear()
-    return redirect(url_for('index'))
+    return redirect(url_for('trips.index'))
 
 @bp.before_app_request
 def load_logged_in_user():

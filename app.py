@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask
 import os
 import db
 import auth
@@ -16,10 +16,7 @@ def create_app():
         return {"status": "ok"}
     db.init_app(app)
     app.register_blueprint(auth.bp)
-    app.register_blueprint(trips.bp) 
-    @app.get("/")
-    def index():
-        return render_template('index.html')
+    app.register_blueprint(trips.bp)
     return app
 
 app = create_app()
