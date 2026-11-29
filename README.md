@@ -8,11 +8,13 @@ College students who have to travel regionally, between cities, and home don't h
 ## How to Run
 Requires python3.
 
+```
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 flask --app app.py init-db
 ./run.sh
+```
 
 Then open http://127.0.0.1:5000, sign up, and post a trip. `./run.sh` activates the venv and starts the flask dev server in debug mode. To reset the database, delete `instance/rides.db` and run `flask --app app.py init-db` again.
 
