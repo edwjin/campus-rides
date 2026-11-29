@@ -35,7 +35,7 @@ def new():
                 (g.user['id'], origin, destination, depart_at,
                  seats, seats, price))  # a new trip so all seats are available
             db.commit()
-            return redirect(url_for('index'))
+            return redirect(url_for('trips.index'))
         flash(error)
     return render_template('trips/new.html')
 
