@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>My Trips</h1>
+
+  <h2>Trips I'm driving</h2>
+  {% for trip in driving %}
+    <div class="trip">
+      <strong>{{ trip['origin'] }} to {{ trip['destination'] }}</strong> |
+      {{ trip['depart_at'] }} | {{ trip['seats_available'] }}/{{ trip['seats_total'] }} seats left
+      <ul>
+      {% for r in reqs_by_trip.get(trip['id'], []) %}
+        <li>
+          {{ r['rider_name'] }} | {{ r['status'] }}
+          {# contact info only renders when accepted, so it never reaches the browser before then #}
+          {% if r['status'] == 'accepted' %}
+            | contact: {{ r['rider_phone'] }} / {{ r['rider_email'] }}
+          {% elif r['status'] == 'pending' %}
+            <form method="post" style="display:inline"
+                  action="{{ url_for('requests.accept', request_id=r['id']) }}">
+              <button>Accept</button>
+            </form>
+            <form method="post" style="display:inline"
+                  action="{{ url_for('requests.decline', request_id=r['id']) }}">
+              <button>Decline</button>
+            </form>
+          {% endif %}
+        </li>
+      {% else %}
+        <li>No requests yet.</li>
+      {% endfor %}
+      </ul>
+    </div>
+  {% else %}
+    <p>You're not driving any trips.</p>
+  {% endfor %}
+
+  <h2>Trips I'm riding</h2>
+  {% for r in riding %}
+    <div class="trip">
+      <strong>{{ r['origin'] }} to {{ r['destination'] }}</strong> |
+      {{ r['depart_at'] }} | driver: {{ r['driver_name'] }} | your request: {{ r['status'] }}
+      {% if r['status'] == 'accepted' %}
+        | driver contact: {{ r['driver_phone'] }} / {{ r['driver_email'] }}
+      {% endif %}
+    </div>
+  {% else %}
+    <p>You haven't requested any rides.</p>
+  {% endfor %}
+{% endblock %}

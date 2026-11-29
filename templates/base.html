@@ -3,6 +3,7 @@
 <nav>
   {% if g.user %}
     <span>Hi, {{ g.user['name'] }}</span>
+    <a href="{{ url_for('trips.my_trips') }}">My Trips</a>
     <a href="{{ url_for('trips.index') }}">Browse</a>
     <a href="{{ url_for('auth.logout') }}">Log out</a>
     <a href="{{ url_for('trips.new') }}">Post a trip</a>

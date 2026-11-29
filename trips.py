@@ -59,3 +59,29 @@ def index():
     trips = get_db().execute(query, params).fetchall()
     return render_template('index.html', trips=trips,
                            destination=destination, date=date)
+
+@bp.get('/my-trips')
+@login_required
+def my_trips():
+    db = get_db()
+    driving = db.execute(
+        'SELECT * FROM trips WHERE driver_id = ? ORDER BY depart_at',
+        (g.user['id'],)).fetchall()
+    reqs = db.execute(
+        'SELECT ride_requests.*, users.name AS rider_name,'
+        ' users.email AS rider_email, users.phone AS rider_phone'
+        ' FROM ride_requests JOIN trips ON ride_requests.trip_id = trips.id'
+        ' JOIN users ON ride_requests.rider_id = users.id'
+        ' WHERE trips.driver_id = ?', (g.user['id'],)).fetchall()
+    # one query for all requests on my trips, grouped by trip in python instead of new query per trip
+    reqs_by_trip = {}
+    for r in reqs:
+        reqs_by_trip.setdefault(r['trip_id'], []).append(r)
+    riding = db.execute(
+        'SELECT ride_requests.*, trips.origin, trips.destination, trips.depart_at,'
+        ' users.name AS driver_name, users.email AS driver_email, users.phone AS driver_phone'
+        ' FROM ride_requests JOIN trips ON ride_requests.trip_id = trips.id'
+        ' JOIN users ON trips.driver_id = users.id'
+        ' WHERE ride_requests.rider_id = ?', (g.user['id'],)).fetchall()
+    return render_template('my_trips.html', driving=driving,
+                           reqs_by_trip=reqs_by_trip, riding=riding)

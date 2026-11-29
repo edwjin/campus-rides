@@ -51,7 +51,7 @@ def accept(request_id):
         error = 'This request was already handled.'
     if error:
         flash(error)
-        return redirect(url_for('trips.index'))
+        return redirect(url_for('trips.my_trips'))
     # both updates happen or neither does, an error in one would leave disagreeing counts
     with db:
         # the seats check lives inside the update itself (synchronization from cs180)
@@ -60,12 +60,12 @@ def accept(request_id):
             ' WHERE id = ? AND seats_available > 0', (req['trip_id'],))
         if cur.rowcount == 0:
             flash('No seats left.')
-            return redirect(url_for('trips.index'))
+            return redirect(url_for('trips.my_trips'))
         db.execute(
             "UPDATE ride_requests SET status = 'accepted' WHERE id = ?",
             (request_id,))
     flash('Request accepted.')
-    return redirect(url_for('trips.index'))
+    return redirect(url_for('trips.my_trips'))
 
 @bp.post('/requests/<int:request_id>/decline')
 @login_required
@@ -89,4 +89,4 @@ def decline(request_id):
             "UPDATE ride_requests SET status = 'declined' WHERE id = ?",
             (request_id,))
         db.commit()
-    return redirect(url_for('trips.index'))
+    return redirect(url_for('trips.my_trips'))
