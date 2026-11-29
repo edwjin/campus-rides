@@ -2,6 +2,7 @@ from flask import (Blueprint, flash, g, redirect, render_template,
                    request, url_for)
 from auth import login_required
 from db import get_db
+from datetime import datetime, timedelta
 
 bp = Blueprint('trips', __name__)
 
@@ -19,23 +20,31 @@ def new():
         try:
             seats = int(request.form['seats'])
             price = float(request.form.get('price') or 0)
+            weeks = int(request.form.get('repeat_weeks') or 1)
         except ValueError:
-            error = 'Seats and price must be numbers.'
+            error = 'Seats, price, and repeat must be numbers.'
         else:
             if not (origin and destination and depart_at):
                 error = 'All fields are required.'
             elif seats < 1:
                 error = 'Seats must be at least 1.'
+            elif not (1 <= weeks <= 16):
+                error = 'Repeat must be between 1 and 16 weeks.'
         if error is None:
             db = get_db()
-            db.execute(
-                'INSERT INTO trips (driver_id, origin, destination, depart_at,'
-                ' seats_total, seats_available, price)'
-                ' VALUES (?, ?, ?, ?, ?, ?, ?)',
-                (g.user['id'], origin, destination, depart_at,
-                 seats, seats, price))  # a new trip so all seats are available
+            # parse the iso text, add a week at a time, store back as iso text
+            start = datetime.fromisoformat(depart_at)
+            for i in range(weeks):
+                when = (start + timedelta(weeks=i)).isoformat(timespec='minutes')
+                db.execute(
+                    'INSERT INTO trips (driver_id, origin, destination, depart_at,'
+                    ' seats_total, seats_available, price)'
+                    ' VALUES (?, ?, ?, ?, ?, ?, ?)',
+                    (g.user['id'], origin, destination, when,
+                     seats, seats, price))  # a new trip so all seats are available
+            # one commit for the whole loop so all n trips save or none do
             db.commit()
-            return redirect(url_for('index'))
+            return redirect(url_for('trips.index'))
         flash(error)
     return render_template('trips/new.html')
 
