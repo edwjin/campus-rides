@@ -31,3 +31,62 @@ def request_seat(trip_id):
     if error:
         flash(error)
     return redirect(url_for('trips.index'))
+
+@bp.post('/requests/<int:request_id>/accept')
+@login_required
+def accept(request_id):
+    db = get_db()
+    # join so one query gets the request and driver
+    req = db.execute(
+        'SELECT ride_requests.*, trips.driver_id'
+        ' FROM ride_requests JOIN trips ON ride_requests.trip_id = trips.id'
+        ' WHERE ride_requests.id = ?', (request_id,)).fetchone()
+    error = None
+    if req is None:
+        error = 'Request not found.'
+    elif req['driver_id'] != g.user['id']:
+        # checks for permission to accept a request
+        error = 'Only the trip driver can accept requests.'
+    elif req['status'] != 'pending':
+        error = 'This request was already handled.'
+    if error:
+        flash(error)
+        return redirect(url_for('trips.index'))
+    # both updates happen or neither does, an error in one would leave disagreeing counts
+    with db:
+        # the seats check lives inside the update itself (synchronization from cs180)
+        cur = db.execute(
+            'UPDATE trips SET seats_available = seats_available - 1'
+            ' WHERE id = ? AND seats_available > 0', (req['trip_id'],))
+        if cur.rowcount == 0:
+            flash('No seats left.')
+            return redirect(url_for('trips.index'))
+        db.execute(
+            "UPDATE ride_requests SET status = 'accepted' WHERE id = ?",
+            (request_id,))
+    flash('Request accepted.')
+    return redirect(url_for('trips.index'))
+
+@bp.post('/requests/<int:request_id>/decline')
+@login_required
+def decline(request_id):
+    db = get_db()
+    req = db.execute(
+        'SELECT ride_requests.*, trips.driver_id'
+        ' FROM ride_requests JOIN trips ON ride_requests.trip_id = trips.id'
+        ' WHERE ride_requests.id = ?', (request_id,)).fetchone()
+    error = None
+    if req is None:
+        error = 'Request not found.'
+    elif req['driver_id'] != g.user['id']:
+        error = 'Only the trip driver can decline requests.'
+    elif req['status'] != 'pending':
+        error = 'This request was already handled.'
+    if error:
+        flash(error)
+    else:
+        db.execute(
+            "UPDATE ride_requests SET status = 'declined' WHERE id = ?",
+            (request_id,))
+        db.commit()
+    return redirect(url_for('trips.index'))
