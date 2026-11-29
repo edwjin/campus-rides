@@ -90,3 +90,31 @@ def decline(request_id):
             (request_id,))
         db.commit()
     return redirect(url_for('trips.my_trips'))
+
+@bp.post('/requests/<int:request_id>/cancel')
+@login_required
+def cancel(request_id):
+    db = get_db()
+    req = db.execute('SELECT * FROM ride_requests WHERE id = ?',
+                     (request_id,)).fetchone()
+    error = None
+    if req is None:
+        error = 'Request not found.'
+    elif req['rider_id'] != g.user['id']:
+        error = 'Only the rider can cancel this request.'
+    elif req['status'] not in ('pending', 'accepted'):
+        error = 'This request can no longer be cancelled.'
+    if error:
+        flash(error)
+        return redirect(url_for('trips.my_trips'))
+    with db:
+        # an accepted request held a seat so give it back. pending never took one
+        if req['status'] == 'accepted':
+            db.execute(
+                'UPDATE trips SET seats_available = seats_available + 1'
+                ' WHERE id = ?', (req['trip_id'],))
+        db.execute(
+            "UPDATE ride_requests SET status = 'cancelled' WHERE id = ?",
+            (request_id,))
+    flash('Request cancelled.')
+    return redirect(url_for('trips.my_trips'))

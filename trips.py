@@ -85,3 +85,22 @@ def my_trips():
         ' WHERE ride_requests.rider_id = ?', (g.user['id'],)).fetchall()
     return render_template('my_trips.html', driving=driving,
                            reqs_by_trip=reqs_by_trip, riding=riding)
+
+@bp.post('/trips/<int:trip_id>/cancel')
+@login_required
+def cancel(trip_id):
+    db = get_db()
+    trip = db.execute('SELECT * FROM trips WHERE id = ?', (trip_id,)).fetchone()
+    if trip is None or trip['driver_id'] != g.user['id']:
+        flash('Only the trip driver can cancel this trip.')
+        return redirect(url_for('trips.my_trips'))
+    with db:
+        db.execute("UPDATE trips SET status = 'cancelled' WHERE id = ?",
+                   (trip_id,))
+        # all live requests get cancelled when the trip gets cancelled
+        db.execute(
+            "UPDATE ride_requests SET status = 'cancelled' "
+            "WHERE trip_id = ? AND status IN ('pending', 'accepted')",
+            (trip_id,))
+    flash('Trip cancelled.')
+    return redirect(url_for('trips.my_trips'))
