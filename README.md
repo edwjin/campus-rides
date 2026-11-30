@@ -54,3 +54,7 @@ Items from "Schedule" in my matrix:
 ## Planning docs found in docs folder
 docs/Eisenhower Matrix.pdf
 docs/architecture.drawio.png
+
+## References
+- App skeleton (app factory, blueprints, db connection per request, auth flow) follows the official Flask tutorial: https://flask.palletsprojects.com/en/stable/tutorial/
+- Schema design and the feature logic on top (seat transactions, contact reveal, cancelling, recurring trips) are my own.

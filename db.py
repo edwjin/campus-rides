@@ -1,3 +1,5 @@
+"""db connection helper. pattern from the official flask tutorial."""
+
 import sqlite3
 import click
 from flask import current_app, g
