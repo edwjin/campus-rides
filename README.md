@@ -18,6 +18,9 @@ flask --app app.py init-db
 
 Then open http://127.0.0.1:5000, sign up, and post a trip. `./run.sh` activates the venv and starts the flask dev server in debug mode. To reset the database, delete `instance/rides.db` and run `flask --app app.py init-db` again.
 
+## Video Walkthrough
+https://youtu.be/mSJSfQjMXgk
+
 ## Features
 - Sign up and log in (hashed passwords, session cookies)
 - Drivers post trips with origin, destination, departure time, seats, and price
